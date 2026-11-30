@@ -1,0 +1,8 @@
+{
+  "app_id": "cli_YOUR_FEISHU_APP_ID",
+  "app_secret": "YOUR_FEISHU_APP_SECRET",
+  "allowed_open_ids": [
+    "ou_YOUR_FEISHU_OPEN_ID"
+  ],
+  "default_agent": "codex"
+}

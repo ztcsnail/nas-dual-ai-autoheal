@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.bak
+.env
+feishu_ai_config.json
+feishu_ai_state.json
+feishu_chat_history.jsonl
+recent_chat_context.json
+logs/
+backups/
+heal-queue/
+feishu_deps/
+.DS_Store

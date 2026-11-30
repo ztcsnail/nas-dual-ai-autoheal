@@ -1,0 +1,33 @@
+services:
+  codex-agent:
+    build: .
+    container_name: codex-agent
+    hostname: codex-agent
+    restart: unless-stopped
+    # 注意：群晖 DSM 4.4 老内核不支持 cpus 配额参数，请勿添加 deploy.resources.limits.cpus
+    mem_limit: 4g
+    environment:
+      TZ: Asia/Shanghai
+      PYTHONPATH: /ai-briefing/feishu_deps
+      PATH: /root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      # 如需通过海外 VPS SSH 加密隧道出海，填写你的 VPS；留空或自行配置本地代理
+      PROXY_SSH_HOST: ${PROXY_SSH_HOST:-ubuntu@YOUR_PROXY_VPS_IP}
+      HTTP_PROXY: ${HTTP_PROXY:-http://127.0.0.1:8888}
+      HTTPS_PROXY: ${HTTPS_PROXY:-http://127.0.0.1:8888}
+      ALL_PROXY: ${ALL_PROXY:-http://127.0.0.1:8888}
+      http_proxy: ${HTTP_PROXY:-http://127.0.0.1:8888}
+      https_proxy: ${HTTPS_PROXY:-http://127.0.0.1:8888}
+      NO_PROXY: localhost,127.0.0.1,codebuddy.cn,.codebuddy.cn,.tencent.com,.qq.com
+      no_proxy: localhost,127.0.0.1,codebuddy.cn,.codebuddy.cn,.tencent.com,.qq.com
+    volumes:
+      # 持久化各家 AI CLI 的登录态与程序本体（重建容器不丢登录）
+      - ./codex-home:/root/.codex
+      - ./gemini-home:/root/.gemini
+      - ./codebuddy-home:/root/.codebuddy
+      - ./local-bin:/root/.local/bin
+      - ./entrypoint.sh:/usr/local/bin/entrypoint.sh:ro
+      # 只挂载工作目录，与 NAS 系统及私密照片天然隔离
+      - ${NAS_WORKSPACE_DIR:-/volume1/homes/YOUR_NAS_USER/workspace}:/workspace
+      - ${NAS_BRIEFING_DIR:-/volume1/homes/YOUR_NAS_USER/ai-briefing}:/ai-briefing
+      # 可选：用于 SSH 加密代理隧道的私钥（只读挂载）
+      - ${PROXY_SSH_KEY:-/volume1/homes/YOUR_NAS_USER/.ssh/id_ed25519_overseas}:/run/secrets/id_ed25519_overseas:ro
