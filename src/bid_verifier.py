@@ -140,6 +140,17 @@ def extract_html_pub_date(html_text):
     return None, ""
 
 
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Validate every HTTP redirect hop against public-IP SSRF rules (max 3 hops)."""
+
+    max_redirections = 3
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not is_safe_public_url(newurl):
+            raise urllib.error.URLError(f"unsafe_redirect:{newurl[:120]}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def fetch_page_pub_date(url, timeout=8):
     """Fetch public domestic procurement URL directly (no proxy) and extract publish date."""
     if not url:
@@ -150,7 +161,7 @@ def fetch_page_pub_date(url, timeout=8):
     if not is_safe_public_url(url):
         return "unsafe_url", None, "", url
     try:
-        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _SafeRedirectHandler())
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept-Language": "zh-CN,zh;q=0.9"})
         with opener.open(req, timeout=timeout) as resp:
             final_url = resp.geturl()

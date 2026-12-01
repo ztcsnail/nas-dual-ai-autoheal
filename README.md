@@ -38,13 +38,15 @@ flowchart LR
 ```text
 nas-dual-ai-autoheal/
 ├── src/
-│   ├── auto_heal_worker.py   # 容器内双 AI 自愈引擎（2 轮修审 + 对抗式清单 + 代理看门狗 + 热重载）
-│   ├── scheduler.py          # 宿主机轻量定时调度器（重试 + 自愈派单 + 飞书修复日志卡片）
-│   ├── card_guard.py         # 飞书卡片推送强校验 & 推送前内容质检模块
-│   ├── bid_verifier.py       # 商机/中标公告前置核验与确定性渲染（URL/HTML 真实发布日校验 + 待核验隔离）
-│   ├── daily_output_audit.py # 每日 08:45 成品自动巡检（代码缺陷幂等派单自愈 / 外部滞后仅提醒）
-│   ├── feishu_ai_bot.py      # 飞书 WebSocket 长连接多 AI 机器人（免公网 IP，支持 /codex /agy /codebuddy）
-│   └── boot-services.sh      # 群晖开机自启守护脚本
+│   ├── auto_heal_worker.py      # 容器内双 AI 自愈引擎（2 轮修审 + 对抗式清单 + 代理看门狗 + 热重载）
+│   ├── chat_context_exporter.py # 可选辅助模块：导出脱敏的近期 CLI 提问与学习主题
+│   ├── scheduler.py             # 宿主机轻量定时调度器（重试 + 原子写工单 + 自愈派单 + 飞书日志卡片）
+│   ├── card_guard.py            # 飞书卡片推送强校验 & 推送前内容质检模块
+│   ├── bid_verifier.py          # 商机/中标公告前置核验与确定性渲染（URL/HTML 真实发布日 + 防跳转 SSRF）
+│   ├── daily_output_audit.py    # 每日 08:45 成品自动巡检（代码缺陷幂等派单自愈 / 外部滞后仅提醒）
+│   ├── feishu_ai_bot.py         # 飞书 WebSocket 长连接多 AI 机器人（免公网 IP，支持 /codex /agy /codebuddy）
+│   └── boot-services.sh         # 群晖开机自启守护脚本
+├── tests/                       # 纯标准库 unittest 自动化测试（配合 GitHub Actions CI）
 ├── docker/
 │   ├── Dockerfile            # 群晖兼容镜像（Node 22 + Python 3 + tmux + Codex CLI）
 │   ├── compose.yaml          # 兼容群晖 4.4 老内核（去 cpus 限制、挂载持久登录卷与隔离工作区）

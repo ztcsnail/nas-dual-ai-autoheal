@@ -12,6 +12,7 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -31,7 +32,7 @@ FEISHU_SECRET_FILE = CFG_DIR / "feishu_secret.txt"
 
 MAX_RETRIES = 2
 RETRY_DELAY_SEC = 90
-HEAL_TIMEOUT_SEC = 450
+HEAL_TIMEOUT_SEC = 540
 
 # (name, allowed_weekdays_set, hour, minute, cmd, target_script)  Mon=0 .. Sun=6
 JOBS = [
@@ -145,9 +146,17 @@ def request_auto_heal(job_name: str, target_script: str, job_cmd, jlog: Path) ->
         "date": today,
         "error_tail": error_tail,
     }
-    (PENDING_DIR / f"{ticket_id}.json").write_text(
-        json.dumps(ticket, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    ticket_target = PENDING_DIR / f"{ticket_id}.json"
+    fd, tmp_name = tempfile.mkstemp(dir=str(PENDING_DIR), prefix=".tmp-ticket-")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as tf:
+            json.dump(ticket, tf, ensure_ascii=False, indent=2)
+            tf.flush()
+            os.fsync(tf.fileno())
+        os.replace(tmp_name, ticket_target)
+    finally:
+        if os.path.exists(tmp_name):
+            os.unlink(tmp_name)
     log(f"Submitted auto-heal ticket {ticket_id}, waiting up to {HEAL_TIMEOUT_SEC}s...")
 
     done_file = DONE_DIR / f"{ticket_id}.json"
