@@ -39,6 +39,7 @@ JOBS = [
     ("morning_briefing", {0, 1, 2, 3, 4},       7, 30, ["/usr/bin/python3", str(APP_DIR / "morning_briefing.py")], "morning_briefing.py"),
     ("fitness_daily",    {0, 1, 2, 3, 4, 5, 6}, 6, 30, ["/usr/bin/python3", str(APP_DIR / "fitness_daily.py")],    "fitness_daily.py"),
     ("weekly_review",    {6},                  20,  0, ["/usr/bin/python3", str(APP_DIR / "weekly_review.py")],    "weekly_review.py"),
+    ("daily_output_audit", {0, 1, 2, 3, 4, 5, 6}, 8, 45, ["/usr/bin/python3", str(APP_DIR / "daily_output_audit.py")], "daily_output_audit.py"),
 ]
 
 
