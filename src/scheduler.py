@@ -13,6 +13,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -268,6 +269,19 @@ def execute_job(job_name: str, job_cmd, target_script: str) -> None:
 
 def main() -> None:
     PID_FILE.write_text(str(os.getpid()), encoding="utf-8")
+    try:
+        import drive_docker_sync_bridge
+        if drive_docker_sync_bridge.DEFAULT_WATCH_ROOT.is_dir():
+            interval = int(os.environ.get("DRIVE_BRIDGE_INTERVAL_SEC", "45"))
+            threading.Thread(
+                target=drive_docker_sync_bridge.run_forever,
+                kwargs={"interval_sec": interval},
+                name="drive-sync-bridge",
+                daemon=True,
+            ).start()
+            log(f"Started drive-sync-bridge daemon thread (interval={interval}s)")
+    except Exception as exc:
+        log(f"Failed to start drive-sync-bridge: {exc}")
     log(f"6-job auto-heal scheduler started (PID={os.getpid()})")
     while True:
         now = datetime.now(TZ_CN)

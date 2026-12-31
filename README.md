@@ -41,6 +41,7 @@ nas-dual-ai-autoheal/
 │   ├── auto_heal_worker.py      # 容器内双 AI 自愈引擎（2 轮修审 + 对抗式清单 + 代理看门狗 + 热重载）
 │   ├── chat_context_exporter.py # 可选辅助模块：导出脱敏的近期 CLI 提问与学习主题
 │   ├── scheduler.py             # 宿主机轻量定时调度器（重试 + 原子写工单 + 自愈派单 + 飞书日志卡片）
+│   ├── drive_docker_sync_bridge.py # 宿主机 Synology Drive 同步补偿守护（解决 Docker bind mount 写入不同步）
 │   ├── card_guard.py            # 飞书卡片推送强校验 & 推送前内容质检模块
 │   ├── bid_verifier.py          # 商机/中标公告前置核验与确定性渲染（URL/HTML 真实发布日 + 防跳转 SSRF）
 │   ├── daily_output_audit.py    # 每日 08:45 成品自动巡检（代码缺陷幂等派单自愈 / 外部滞后仅提醒）
@@ -73,9 +74,10 @@ cd docker
 docker compose up -d --build
 ```
 
-> **群晖 4.4 老内核避坑提示**：
+> **群晖 4.4 老内核 & Synology Drive 避坑提示**：
 > - `compose.yaml` 中不要添加 `cpus` 配额参数（老内核不支持，会导致容器启动失败）；
-> - 在容器内运行 Codex CLI 时，若遇到内核不支持嵌套 `bwrap` 沙箱，依靠 Docker 容器本身做隔离边界即可。
+> - 在容器内运行 Codex CLI 时，若遇到内核不支持嵌套 `bwrap` 沙箱，依靠 Docker 容器本身做隔离边界即可；
+> - **Docker bind mount 写入不触发 Synology Drive 同步**：在 DS220+ / DSM 7.x / Synology Drive Server 4.x 上，容器内通过 bind mount 写入的新文件可能不被宿主机 Drive 实时感知（属于挂载点事件监听盲区，改权限或 `synoindex` 均无效）。本仓库已内置宿主机补偿模块 `src/drive_docker_sync_bridge.py`（由 `scheduler.py` 自动拉起后台线程，每 45 秒扫描近期新写入文件并执行保时间戳的 `touch -c -m -r`，不改内容、不换 inode、不产生冲突副本），配置 `DRIVE_WATCH_ROOT` 即可自动生效。
 
 ### 3. 启动宿主机调度器（含开机自启）
 ```bash
