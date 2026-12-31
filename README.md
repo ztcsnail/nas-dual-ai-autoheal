@@ -53,7 +53,9 @@ nas-dual-ai-autoheal/
 │   ├── compose.yaml          # 兼容群晖 4.4 老内核（去 cpus 限制、挂载持久登录卷与隔离工作区）
 │   └── entrypoint.sh         # 容器入口（tmux 触屏滚动 + 可选 SSH 加密隧道 + 自愈守护）
 ├── examples/
-│   └── feishu_ai_config.example.json
+│   ├── feishu_ai_config.example.json
+│   ├── agy_settings.example.json        # Antigravity CLI 移动端免反复审批模板（仅删除类命令确认）
+│   └── codex_nas_auto_allow.rules       # Codex CLI 权限规则模板（常规读写自动放行，删除必弹窗）
 ├── .env.example
 └── LICENSE
 ```
@@ -83,6 +85,11 @@ docker compose up -d --build
 ```bash
 APP_DIR=/volume1/homes/YOUR_NAS_USER/ai-briefing bash src/boot-services.sh
 ```
+
+### 4. 配置移动端免反复审批（常规读写自动放行，仅删除确认）
+在手机 SSH/Termius 里操作 CLI 时，为避免每步读写都反复弹窗点同意，可直接复用 `examples/` 下的安全权限模板：
+- **Antigravity CLI (`agy`)**：将 `examples/agy_settings.example.json` 复制到持久化挂载卷 `gemini-home/antigravity-cli/settings.json`（开启 `always-proceed` 常规命令白名单，并对 `rm / rmdir / unlink / shred / trash` 保持 `ask` 弹窗确认）；
+- **Codex CLI (`codex`)**：将 `examples/codex_nas_auto_allow.rules` 复制到 `codex-home/rules/nas-auto-allow.rules`（常规查询/脚本自动 `allow`，删除命令强制 `prompt`）。
 
 ---
 
